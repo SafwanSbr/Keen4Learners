@@ -1,6 +1,5 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -17,11 +16,30 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_measurementId
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+const requiredConfigKeys = [
+  "apiKey",
+  "authDomain",
+  "databaseURL",
+  "projectId",
+  "storageBucket",
+  "messagingSenderId",
+  "appId",
+] as const;
 
-export default { app, analytics };
+const missingConfigKeys = requiredConfigKeys.filter(
+  (key) => !firebaseConfig[key]
+);
+
+export const firebaseConfigError =
+  missingConfigKeys.length > 0
+    ? `Missing Firebase environment variables: ${missingConfigKeys
+        .map((key) => `VITE_${key}`)
+        .join(", ")}`
+    : null;
+
+const app = firebaseConfigError ? undefined : initializeApp(firebaseConfig);
+
+export default app;
 
 
 //For normal React App

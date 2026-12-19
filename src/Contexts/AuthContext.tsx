@@ -1,6 +1,6 @@
 import { createUserWithEmailAndPassword, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateProfile, User, UserCredential } from "firebase/auth";
 import React, { useEffect, useState, useContext } from "react";
-import "../firebase";
+import { firebaseConfigError } from "../firebase";
 
 // Type definition for AuthContext
 type AuthContextType = {
@@ -23,6 +23,24 @@ export const useAuth = () => {
 type Props = { children: React.ReactNode };
 
 export const AuthProvider = ({ children }: Props) => {
+    if (firebaseConfigError) {
+        return (
+            <div className="min-h-screen bg-background flex items-center justify-center p-6" role="alert">
+                <div className="max-w-xl rounded-lg border border-error bg-error-light p-6 text-center">
+                    <h1 className="text-xl font-semibold text-error mb-2">Firebase configuration required</h1>
+                    <p className="text-text-secondary mb-3">{firebaseConfigError}</p>
+                    <p className="text-text-secondary">
+                        Create a <code>.env</code> file from <code>.env.example</code>, then restart the development server.
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
+    return <FirebaseAuthProvider>{children}</FirebaseAuthProvider>;
+};
+
+const FirebaseAuthProvider = ({ children }: Props) => {
     const [loading, setLoading] = useState<boolean>(true);
     const [currentUser, setCurrentUser] = useState<User | null>(null);
 
